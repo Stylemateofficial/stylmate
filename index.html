@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#171923">
-<title>Stylmate</title>
+<title>StyleMate — Your closet, styled smarter</title>
 <style>
 :root{--ink:#20202b;--muted:#777786;--pink:#e8b9d2;--pink2:#f8eaf1;--cream:#fbf8f5;--line:#ece8e8;--green:#39775d}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -14,7 +14,7 @@ header{background:#171923;color:white;padding:18px max(22px,calc((100% - 1120px)
 nav{display:flex;gap:6px;flex-wrap:wrap}nav button{background:transparent;color:#d8d7df;padding:9px 12px}nav button.active,nav button:hover{background:#343542;color:white}
 main{max-width:1120px;margin:auto;padding:28px 22px 70px}.hero{background:#171923;color:white;border-radius:24px;padding:34px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;overflow:hidden}
 .eyebrow{color:#e9bed4;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-2px;margin:12px 0}.hero p{color:#d2d0db;max-width:480px}.hero-art{min-height:260px;border-radius:18px;background:linear-gradient(135deg,#e8c5d7,#f2e9df);display:grid;place-items:center;padding:20px}
-.outfit-flat{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.garment{width:105px;height:145px;border-radius:55px 55px 20px 20px;display:grid;place-items:center;font-size:42px;box-shadow:0 12px 24px #4a34451c}.tee{background:#ef9fc7}.jeans{background:#7798c3}.shoes{background:#f8f8f5}
+.hero-photo-preview{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center}.hero-photo-tile{height:190px;border-radius:15px;overflow:hidden;background:#ffffffb8;box-shadow:0 12px 24px #4a34451c}.hero-photo-tile img{width:100%;height:100%;object-fit:cover}.hero-empty{grid-column:1/-1;text-align:center;color:#554653;padding:38px 18px;background:#ffffffa8;border:1px dashed #b99aaa;border-radius:16px}.photo-field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.photo-field input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}.photo-button{display:inline-flex;align-items:center;justify-content:center;background:var(--pink2);color:#603b50;border:1px solid #e7cada;border-radius:11px;padding:10px 14px;font-weight:750;cursor:pointer}.photo-help{font-size:12px;color:var(--muted)}.item-photo{height:190px;background:#f4edf1;display:grid;place-items:center;position:relative}.item-photo img{width:100%;height:100%;object-fit:contain;background:#f8f5f6}.photo-placeholder{font-size:12px;color:#8a7882;text-align:center;padding:15px}.outfit-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0}.outfit-photo-card{background:#faf7f8;border:1px solid var(--line);border-radius:13px;overflow:hidden}.outfit-photo-card img{display:block;width:100%;height:185px;object-fit:contain;background:#f2edef}.outfit-photo-placeholder{height:185px;display:grid;place-items:center;padding:12px;text-align:center;color:var(--muted);font-size:12px}.outfit-photo-label{padding:9px 10px;font-size:13px;font-weight:700}.choice-item{align-items:center}.choice-thumb{width:58px;height:68px;flex:0 0 58px;border-radius:9px;object-fit:cover;background:#f4edf1}.choice-thumb-placeholder{display:grid;place-items:center;color:#8a7882;font-size:10px;text-align:center;padding:3px}
 .section{margin-top:34px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}.section h2{font-size:25px;letter-spacing:-.7px;margin:0}.muted{color:var(--muted)}.steps,.cards,.gap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.step,.card,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:18px}.step .num{color:#b36f96;font-weight:850;font-size:13px}.step h3{margin:8px 0 5px}.step p,.card p{color:var(--muted);font-size:13px;margin:0}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}.toolbar select,.toolbar input,.field input,.field select{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 12px;color:var(--ink)}
 .panel{padding:20px}.formrow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;align-items:end}.field{display:grid;gap:6px;font-size:12px;font-weight:750;color:#62616d}.field input,.field select{width:100%;min-width:0}
@@ -28,8 +28,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 </style>
 </head>
 <body>
-<stylmate>
- <div class="brand"><span class="logo">✦</span> Stylmate</div>
+<header>
+  <div class="brand"><span class="logo">✦</span> StyleMate</div>
   <nav aria-label="Main navigation">
     <button class="active" data-tab="home">Home</button>
     <button data-tab="wardrobe">My Wardrobe</button>
@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <section id="home" class="view">
   <div class="hero">
     <div><div class="eyebrow">Your personal closet stylist</div><h1>Wear what you own. Buy only what's missing.</h1><p>StyleMate helps turn your clothes into a digital wardrobe, plan outfits for your day, and spot affordable pieces that could unlock more looks.</p><button onclick="showTab('wardrobe')">Start my wardrobe →</button></div>
-    <div class="hero-art"><div class="outfit-flat"><div class="garment tee">👕</div><div class="garment jeans">👖</div><div class="garment shoes">👟</div></div></div>
+    <div class="hero-art"><div id="heroPhotoPreview" class="hero-photo-preview"><div class="hero-empty">Your own clothing photos will appear here as you build your wardrobe.</div></div></div>
   </div>
   <div class="section"><div class="section-head"><div><div class="eyebrow">How it works</div><h2>From closet photos to outfit ideas</h2></div></div>
     <div class="steps">
@@ -58,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 </section>
 
 <section id="wardrobe" class="view" hidden>
-  <div class="section-head"><div><div class="eyebrow">Your closet, organized</div><h2>My Wardrobe</h2><p class="muted">Add items and filter your digital closet.</p></div><strong id="itemCount">0 items</strong></div>
+  <div class="section-head"><div><div class="eyebrow">Your closet, organized</div><h2>My Wardrobe</h2><p class="muted">Add clothing photos and see your actual pieces in outfit ideas.</p></div><strong id="itemCount">0 items</strong></div>
   <div class="panel">
     <h3 style="margin-top:0">Add a clothing item</h3>
     <form id="itemForm">
@@ -66,7 +66,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
         <label class="field wide">Item name<input id="itemName" required maxlength="55" placeholder="e.g. Pink oversized tee"></label>
         <label class="field">Category<select id="itemCategory"><option>Tops</option><option>Bottoms</option><option>Dresses & Jumpsuits</option><option>Outerwear</option><option>Shoes</option><option>Accessories</option></select></label>
         <label class="field">Color<select id="itemColor"><option>Black</option><option>White</option><option>Grey</option><option>Navy</option><option>Brown</option><option>Green</option><option>Red</option><option>Pink</option><option>Blue</option><option>Yellow</option><option>Patterned</option></select></label>
-        <label class="field wide">Photo (optional)<input id="itemPhoto" type="file" accept="image/*"></label>
+        <div class="field wide"><span>Clothing photo (optional)</span><div class="photo-field"><label class="photo-button" for="itemPhoto">Choose from Photos</label><input id="itemPhoto" type="file" accept="image/*"><span class="photo-help">On iPhone, this opens the photo picker. You can also take a new picture if Safari offers that option.</span></div><div id="photoPreviewNote" class="photo-help" aria-live="polite">Add a photo to show the real item in outfit suggestions.</div></div>
         <button type="submit">Add item +</button>
       </div>
     </form>
@@ -76,7 +76,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 </section>
 
 <section id="outfits" class="view" hidden>
-  <div class="section-head"><div><div class="eyebrow">Outfits by occasion</div><h2>Dressed for the plan, not the guess.</h2><p class="muted">Choose an occasion and build a look from your saved pieces.</p></div></div>
+  <div class="section-head"><div><div class="eyebrow">Outfits by occasion</div><h2>Dressed for the plan, not the guess.</h2><p class="muted">Choose an occasion and build a look using your saved clothing photos.</p></div></div>
   <div class="toolbar"><label class="field">Occasion<select id="occasion"><option>Casual</option><option>Work</option><option>Going Out</option><option>Formal</option><option>Athletic</option><option>Vacation</option></select></label><button onclick="buildOutfit()">Build outfit idea</button></div>
   <div id="outfitResult" class="outfit-card"><div class="empty">Choose an occasion and select “Build outfit idea”. Add wardrobe items first for the best results.</div></div>
 </section>
@@ -95,7 +95,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
     </div>
   </div>
   <div id="ratingResult" class="outfit-card" style="margin-top:16px"><div class="empty">Your outfit score and feedback will appear here.</div></div>
-  <p class="note">This prototype uses simple wardrobe-matching rules, not a trained AI model or professional fashion judgment.</p>
+  <p class="note">Outfit combinations display your uploaded photos. Suggestions and ratings in this prototype use simple rules, not a trained AI model or professional fashion judgment.</p>
 </section>
 
 <section id="recommend" class="view" hidden>
@@ -132,7 +132,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 const STORAGE_KEY='stylemate-wardrobe-v1';
 let wardrobe=[];
 try{wardrobe=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){wardrobe=[]}
-function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(wardrobe))}catch(e){notify('Storage is full. Try using smaller photos.')}} 
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(wardrobe));return true}catch(e){notify('This browser is out of storage. Remove a few photos or use smaller images.');return false}} 
 function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 function selectPlan(name){const message=document.getElementById('planMessage');message.textContent=name+' selected — checkout is not connected yet, so you will not be charged.';notify(name+' plan selected (preview only).')}
 function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='wardrobe')renderWardrobe();if(tab==='rate')renderRateChoices();if(tab==='recommend')renderRecommendations();window.scrollTo({top:0,behavior:'smooth'})}
@@ -141,19 +141,47 @@ function renderWardrobe(){
  const grid=document.getElementById('wardrobeGrid'),cat=document.getElementById('filterCategory').value,q=document.getElementById('searchItems').value.toLowerCase();
  const filtered=wardrobe.filter(x=>(cat==='All'||x.category===cat)&&x.name.toLowerCase().includes(q));
  document.getElementById('itemCount').textContent=wardrobe.length+' item'+(wardrobe.length===1?'':'s');
+ renderHeroPreview();
  if(!filtered.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">'+(wardrobe.length?'No items match those filters.':'Your wardrobe is empty. Add your first item above!')+'</div>';return}
- grid.innerHTML=filtered.map(x=>`<article class="item"><div class="item-photo">${x.photo?`<img src="${x.photo}" alt="${escapeHTML(x.name)}">`:`<span class="item-emoji">${emojiFor(x.category)}</span>`}</div><div class="item-info"><button class="remove" aria-label="Remove ${escapeHTML(x.name)}" onclick="removeItem('${x.id}')">×</button><strong>${escapeHTML(x.name)}</strong><span class="tag">${escapeHTML(x.category)}</span><span class="tag">${escapeHTML(x.color)}</span></div></article>`).join('');
+ grid.innerHTML=filtered.map(x=>`<article class="item"><div class="item-photo">${x.photo?`<img src="${x.photo}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="photo-placeholder">No photo yet<br>Choose a photo when adding this item</div>`}</div><div class="item-info"><button class="remove" aria-label="Remove ${escapeHTML(x.name)}" onclick="removeItem('${x.id}')">×</button><strong>${escapeHTML(x.name)}</strong><span class="tag">${escapeHTML(x.category)}</span><span class="tag">${escapeHTML(x.color)}</span></div></article>`).join('');
+ renderHeroPreview();
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function emojiFor(c){return ({Tops:'👕',Bottoms:'👖','Dresses & Jumpsuits':'👗',Outerwear:'🧥',Shoes:'👟',Accessories:'👜'})[c]||'👚'}
+async function compressPhoto(file){
+ if(!file || !file.type.startsWith('image/')) throw new Error('Choose an image file.');
+ if(file.size>15*1024*1024) throw new Error('Please choose a photo smaller than 15 MB.');
+ const sourceUrl=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('This photo format could not be opened. Try a JPG or PNG.'));image.src=sourceUrl});
+  const maxSide=900,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',0.76);
+ }finally{URL.revokeObjectURL(sourceUrl)}
+}
+document.getElementById('itemPhoto').addEventListener('change',e=>{
+ const file=e.target.files[0];document.getElementById('photoPreviewNote').textContent=file?`Selected: ${file.name}`:'Add a photo to show the real item in outfit suggestions.';
+});
 document.getElementById('itemForm').addEventListener('submit',async e=>{
  e.preventDefault();const name=document.getElementById('itemName').value.trim();if(!name)return;
  const file=document.getElementById('itemPhoto').files[0];let photo='';
- if(file){if(file.size>1200000){notify('Please choose a photo under 1.2 MB.');return}photo=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file)})}
- wardrobe.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,category:document.getElementById('itemCategory').value,color:document.getElementById('itemColor').value,photo});
- persist();e.target.reset();renderWardrobe();notify('Added to your wardrobe!');
+ if(file){try{photo=await compressPhoto(file)}catch(err){notify(err.message);return}}
+ const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,category:document.getElementById('itemCategory').value,color:document.getElementById('itemColor').value,photo};
+ wardrobe.unshift(item);
+ if(!persist()){wardrobe.shift();return}
+ e.target.reset();document.getElementById('photoPreviewNote').textContent='Add a photo to show the real item in outfit suggestions.';renderWardrobe();renderRateChoices();renderRecommendations();notify('Added to your wardrobe!');
 });
-function removeItem(id){wardrobe=wardrobe.filter(x=>x.id!==id);persist();renderWardrobe();renderRateChoices();renderRecommendations();notify('Item removed.')}
+function renderHeroPreview(){
+ const box=document.getElementById('heroPhotoPreview');if(!box)return;
+ const photos=wardrobe.filter(x=>x.photo).slice(0,3);
+ if(!photos.length){box.innerHTML='<div class="hero-empty">Your own clothing photos will appear here as you build your wardrobe.</div>';return}
+ box.innerHTML=photos.map(x=>`<div class="hero-photo-tile"><img src="${x.photo}" alt="Your ${escapeHTML(x.name)}"></div>`).join('');
+}
+function outfitPhotoCards(items){
+ return `<div class="outfit-photo-grid">${items.map(x=>`<article class="outfit-photo-card">${x.photo?`<img src="${x.photo}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="outfit-photo-placeholder">No photo uploaded for this item</div>`}<div class="outfit-photo-label">${escapeHTML(x.name)}</div></article>`).join('')}</div>`;
+}
+function removeItem(id){const previous=wardrobe;wardrobe=wardrobe.filter(x=>x.id!==id);if(!persist()){wardrobe=previous;return}renderWardrobe();renderRateChoices();renderRecommendations();notify('Item removed.')}
 document.getElementById('filterCategory').addEventListener('change',renderWardrobe);
 document.getElementById('searchItems').addEventListener('input',renderWardrobe);
 function buildOutfit(){
@@ -162,9 +190,10 @@ function buildOutfit(){
  const chosen=[];for(const cat of groups[occasion]){const item=wardrobe.find(x=>x.category===cat&&!chosen.includes(x));if(item)chosen.push(item)}
  const result=document.getElementById('outfitResult');
  if(!chosen.length){result.innerHTML='<div class="empty">Add a few clothes in My Wardrobe first. StyleMate will use those pieces to suggest a look.</div>';return}
- result.innerHTML=`<div class="eyebrow">${escapeHTML(occasion)} outfit idea</div><h2 style="margin:5px 0">Made from your wardrobe</h2><p class="muted">A simple combination using pieces you already own.</p><div class="outfit-pieces">${chosen.map(x=>`<span class="piece">${emojiFor(x.category)} ${escapeHTML(x.name)}</span>`).join('')}</div><p class="note">${chosen.length} wardrobe item(s) matched. Try swapping colors or pieces to make it your own.</p>`;
+ result.innerHTML=`<div class="eyebrow">${escapeHTML(occasion)} outfit idea</div><h2 style="margin:5px 0">Made from your wardrobe</h2><p class="muted">These are the actual photos you uploaded for the selected pieces.</p>${outfitPhotoCards(chosen)}<p class="note">${chosen.length} wardrobe item(s) matched. Items without photos are shown with a photo placeholder.</p>`;
 }
 renderWardrobe();
+renderHeroPreview();
 renderRateChoices();
 renderRecommendations();
 
@@ -172,7 +201,7 @@ function renderRateChoices(){
  const box=document.getElementById('rateItemChoices');
  if(!box)return;
  if(!wardrobe.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">Add clothes to My Wardrobe before rating an outfit.</div>';return}
- box.innerHTML=wardrobe.map(x=>`<label class="choice-item"><input type="checkbox" name="ratePiece" value="${x.id}"><span>${emojiFor(x.category)} <strong>${escapeHTML(x.name)}</strong><br><span class="note">${escapeHTML(x.category)} · ${escapeHTML(x.color)}</span></span></label>`).join('');
+ box.innerHTML=wardrobe.map(x=>`<label class="choice-item"><input type="checkbox" name="ratePiece" value="${x.id}">${x.photo?`<img class="choice-thumb" src="${x.photo}" alt="">`:`<span class="choice-thumb choice-thumb-placeholder">No photo</span>`}<span><strong>${escapeHTML(x.name)}</strong><br><span class="note">${escapeHTML(x.category)} · ${escapeHTML(x.color)}</span></span></label>`).join('');
 }
 function rateOutfit(){
  const ids=[...document.querySelectorAll('input[name="ratePiece"]:checked')].map(el=>el.value);
@@ -197,7 +226,7 @@ function rateOutfit(){
  if(!categories.includes('Shoes'))feedback.push('Shoes could help finish the outfit.');
  if(!categories.includes('Accessories'))feedback.push('An accessory could add a finishing touch, if you want one.');
  if(occasion==='Formal'&&!categories.includes('Dresses & Jumpsuits'))feedback.push('For a formal event, consider whether a dressier main piece fits the occasion.');
- result.innerHTML=`<div class="eyebrow">${escapeHTML(occasion)} outfit feedback</div><div class="score">${score}/100</div><h2 style="margin:0 0 8px">Your outfit style score</h2><p class="muted">A quick rule-based estimate based on the pieces you selected—not an objective judgment of your style.</p><div class="outfit-pieces">${selected.map(x=>`<span class="piece">${emojiFor(x.category)} ${escapeHTML(x.name)}</span>`).join('')}</div><h3>Ways to build on this look</h3><ul>${feedback.map(f=>`<li>${escapeHTML(f)}</li>`).join('')}</ul>`;
+ result.innerHTML=`<div class="eyebrow">${escapeHTML(occasion)} outfit feedback</div><div class="score">${score}/100</div><h2 style="margin:0 0 8px">Your outfit style score</h2><p class="muted">A quick rule-based estimate based on the pieces you selected—not an objective judgment of your style.</p>${outfitPhotoCards(selected)}<h3>Ways to build on this look</h3><ul>${feedback.map(f=>`<li>${escapeHTML(f)}</li>`).join('')}</ul>`;
 }
 function renderRecommendations(){
  const box=document.getElementById('recommendationList');
