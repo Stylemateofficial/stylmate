@@ -113,8 +113,37 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 
 <section id="recommend" class="view" hidden>
   <div class="section-head"><div><div class="eyebrow">Personalized wardrobe ideas</div><h2>What would help your inventory?</h2><p class="muted">StyleMate looks at the categories you own and suggests useful additions that could create more outfit combinations.</p></div><button onclick="renderRecommendations()">Refresh ideas ↻</button></div>
+  <div class="panel" style="margin-bottom:16px">
+    <h3 style="margin-top:0">Set your shopping preferences</h3>
+    <div class="toolbar">
+      <label class="field">Shop at
+        <select id="recommendStore">
+          <option value="amazon">Amazon</option>
+          <option value="asos">ASOS</option>
+          <option value="target">Target</option>
+          <option value="hm">H&amp;M</option>
+          <option value="walmart">Walmart</option>
+          <option value="zara">Zara</option>
+        </select>
+      </label>
+      <label class="field">Maximum budget
+        <select id="recommendBudget">
+          <option value="any">Any budget</option>
+          <option value="15">Under $15</option>
+          <option value="30">Under $30</option>
+          <option value="50">Under $50</option>
+          <option value="100">Under $100</option>
+          <option value="custom">Custom budget</option>
+        </select>
+      </label>
+      <label class="field" id="customBudgetField" hidden>Custom maximum ($)
+        <input id="customBudget" type="number" min="1" max="10000" step="1" placeholder="Enter an amount">
+      </label>
+    </div>
+    <p class="note">Your budget is included in the store search. Store prices and availability are not verified by StyleMate, so check the listing before buying.</p>
+  </div>
   <div id="recommendationList" class="gap-grid"></div>
-  <p class="note">Suggestions are based on the categories in your wardrobe. Use the shopping search links to compare current products and prices; availability and the lowest price can change.</p>
+  <p class="note">Suggestions are based on the categories in your wardrobe. Shopping links open searches at your selected store.</p>
 </section>
 
 <section id="gaps" class="view" hidden>
@@ -307,23 +336,62 @@ function renderInventory(){
  const average=Math.round(wardrobe.reduce((sum,x)=>sum+itemInventoryScore(x,wardrobe),0)/wardrobe.length);
  box.innerHTML=`<div class="inventory-summary"><div class="inventory-stat"><span class="note">Overall inventory rating</span><strong>${score}/100</strong><div class="inventory-meter"><span style="width:${score}%"></span></div></div><div class="inventory-stat"><span class="note">Items included</span><strong>${wardrobe.length}</strong><span class="note">Clothes, shoes & accessories</span></div><div class="inventory-stat"><span class="note">Average item rating</span><strong>${average}/100</strong><span class="note">Calculated automatically</span></div></div><div class="panel"><h3 style="margin-top:0">Category coverage</h3><div class="gap-grid">${categories.map(c=>`<div><strong>${escapeHTML(c)}</strong><div class="note">${counts[c]} item(s)</div><div class="inventory-meter"><span style="width:${Math.min(100,counts[c]*25)}%"></span></div></div>`).join('')}</div></div><div class="section"><h3>Individual item ratings</h3><div class="wardrobe-grid">${wardrobe.map(x=>`<article class="item"><div class="item-photo">${x.photo?`<img src="${x.photo}" alt="${escapeHTML(x.name)}">`:`<div class="photo-placeholder">No photo added</div>`}</div><div class="item-info"><strong>${escapeHTML(x.name)}</strong><span class="tag">${escapeHTML(x.category)}</span><span class="tag">${escapeHTML(x.color)}</span><div class="inventory-item-rating">${itemInventoryScore(x,wardrobe)}/100 item score</div><div class="inventory-meter"><span style="width:${itemInventoryScore(x,wardrobe)}%"></span></div></div></article>`).join('')}</div></div>`;
 }
-function renderRecommendations(){
- const box=document.getElementById('recommendationList');
- if(!box)return;
- if(!wardrobe.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">Add a few items to your wardrobe and StyleMate can spot useful categories to add.</div>';return}
- const counts={};wardrobe.forEach(x=>counts[x.category]=(counts[x.category]||0)+1);
- const ideas=[
-  {cat:'Shoes',name:'Everyday versatile sneakers',why:'Shoes help turn tops and bottoms into complete everyday outfits.',need:!counts.Shoes},
-  {cat:'Bottoms',name:'A neutral pair of bottoms',why:'A versatile bottom can pair with many tops already in your closet.',need:!counts.Bottoms},
-  {cat:'Tops',name:'A simple neutral top',why:'A basic top can work with different bottoms, layers, and accessories.',need:!counts.Tops},
-  {cat:'Outerwear',name:'A lightweight layer',why:'A jacket or cardigan can make existing outfits work in more weather and settings.',need:!counts.Outerwear},
-  {cat:'Accessories',name:'A versatile accessory',why:'A bag, belt, or simple accessory can give repeat outfits a different finish.',need:!counts.Accessories},
-  {cat:'Dresses & Jumpsuits',name:'An easy one-piece outfit',why:'A dress or jumpsuit gives you another outfit option without needing to match a top and bottom.',need:!counts['Dresses & Jumpsuits']}
- ];
- const currentScore=calculateInventoryScore(wardrobe);
- const ranked=ideas.map((x,i)=>({...x,rank:(x.need?10:0)+(counts[x.cat]===1?5:0)+(counts[x.cat]===2?2:0),i})).sort((a,b)=>b.rank-a.rank).slice(0,4);
- box.innerHTML=ranked.map((x,i)=>{const simulated=calculateInventoryScore([...wardrobe,{id:'suggested-'+i,name:x.name,category:x.cat,color:'Neutral',photo:''}]);const boost=simulated-currentScore;return `<article class="gap-card"><div class="eyebrow">Suggestion ${i+1} · ${escapeHTML(x.cat)}</div><h3>${escapeHTML(x.name)}</h3><p>${escapeHTML(x.why)}</p><p class="note" style="margin-top:10px">${x.need?'You do not have an item in this category yet.':`You currently have ${counts[x.cat]||0} item(s) in this category.`}</p><p><strong>Estimated inventory impact: ${boost>0?'+' : ''}${boost} point(s)</strong></p><p class="note">Illustrative estimate if one similar item were added.</p><p><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(x.name)}">Compare current prices ↗</a></p></article>`}).join('');
+function updateCustomBudgetField(){
+  const budgetSelect=document.getElementById('recommendBudget');
+  const customField=document.getElementById('customBudgetField');
+  if(budgetSelect&&customField)customField.hidden=budgetSelect.value!=='custom';
 }
+function getRecommendationBudget(){
+  const selected=document.getElementById('recommendBudget')?.value||'any';
+  if(selected==='any')return '';
+  if(selected==='custom'){
+    const amount=Number(document.getElementById('customBudget')?.value);
+    return Number.isFinite(amount)&&amount>0?String(Math.min(10000,Math.round(amount))):'';
+  }
+  return selected;
+}
+function getStoreSearchUrl(query){
+  const store=document.getElementById('recommendStore')?.value||'amazon';
+  const urls={
+    amazon:'https://www.amazon.com/s?k=',
+    asos:'https://www.asos.com/search/?q=',
+    target:'https://www.target.com/s?searchTerm=',
+    hm:'https://www2.hm.com/en_us/search-results.html?q=',
+    walmart:'https://www.walmart.com/search?q=',
+    zara:'https://www.zara.com/us/en/search?searchTerm='
+  };
+  return (urls[store]||urls.amazon)+encodeURIComponent(query);
+}
+function renderRecommendations(){
+  const box=document.getElementById('recommendationList');
+  if(!box)return;
+  if(!wardrobe.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">Add a few items to your wardrobe and StyleMate can spot useful categories to add.</div>';return}
+  const counts={};wardrobe.forEach(x=>counts[x.category]=(counts[x.category]||0)+1);
+  const ideas=[
+   {cat:'Shoes',name:'Everyday versatile sneakers',why:'Shoes help turn tops and bottoms into complete everyday outfits.',need:!counts.Shoes},
+   {cat:'Bottoms',name:'A neutral pair of bottoms',why:'A versatile bottom can pair with many tops already in your closet.',need:!counts.Bottoms},
+   {cat:'Tops',name:'A simple neutral top',why:'A basic top can work with different bottoms, layers, and accessories.',need:!counts.Tops},
+   {cat:'Outerwear',name:'A lightweight layer',why:'A jacket or cardigan can make existing outfits work in more weather and settings.',need:!counts.Outerwear},
+   {cat:'Accessories',name:'A versatile accessory',why:'A bag, belt, or simple accessory can give repeat outfits a different finish.',need:!counts.Accessories},
+   {cat:'Dresses & Jumpsuits',name:'An easy one-piece outfit',why:'A dress or jumpsuit gives you another outfit option without needing to match a top and bottom.',need:!counts['Dresses & Jumpsuits']}
+  ];
+  const currentScore=calculateInventoryScore(wardrobe);
+  const ranked=ideas.map((x,i)=>({...x,rank:(x.need?10:0)+(counts[x.cat]===1?5:0)+(counts[x.cat]===2?2:0),i})).sort((a,b)=>b.rank-a.rank).slice(0,4);
+  const store=document.getElementById('recommendStore')?.value||'amazon';
+  const budget=getRecommendationBudget();
+  const storeNames={amazon:'Amazon',asos:'ASOS',target:'Target',hm:'H&M',walmart:'Walmart',zara:'Zara'};
+  box.innerHTML=ranked.map((x,i)=>{
+    const simulated=calculateInventoryScore([...wardrobe,{id:'suggested-'+i,name:x.name,category:x.cat,color:'Neutral',photo:''}]);
+    const boost=simulated-currentScore;
+    const searchTerms=x.name+(budget?' under $'+budget:'');
+    const url=getStoreSearchUrl(searchTerms);
+    return `<article class="gap-card"><div class="eyebrow">Suggestion ${i+1} · ${escapeHTML(x.cat)}</div><h3>${escapeHTML(x.name)}</h3><p>${escapeHTML(x.why)}</p><p class="note" style="margin-top:10px">${x.need?'You do not have an item in this category yet.':`You currently have ${counts[x.cat]||0} item(s) in this category.`}</p><p><strong>Estimated inventory impact: ${boost>0?'+':''}${boost} point(s)</strong></p><p class="note">Illustrative estimate if one similar item were added.</p><p class="note">Store: ${escapeHTML(storeNames[store]||'Amazon')}${budget?' · Search budget: under $'+escapeHTML(budget):''}</p><p><a target="_blank" rel="noopener noreferrer" href="${url}">Search ${escapeHTML(storeNames[store]||'Amazon')} ↗</a></p></article>`;
+  }).join('');
+}
+document.getElementById('recommendBudget')?.addEventListener('change',()=>{updateCustomBudgetField();renderRecommendations()});
+document.getElementById('recommendStore')?.addEventListener('change',renderRecommendations);
+document.getElementById('customBudget')?.addEventListener('input',renderRecommendations);
+updateCustomBudgetField();
 
 </script>
 </body>
