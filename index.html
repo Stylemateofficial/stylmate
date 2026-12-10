@@ -22,8 +22,9 @@ main{max-width:1120px;margin:auto;padding:28px 22px 70px}.hero{background:#17192
 .outfit-card{background:white;border:1px solid var(--line);border-radius:17px;padding:18px}.outfit-pieces{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}.piece{background:#f7f2f4;padding:10px 12px;border-radius:11px;font-size:13px}
 .gap-card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px}.plan-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}.plan-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}.plan-card.featured{border:2px solid #d99bbb;box-shadow:0 10px 30px #71465e12}.plan-price{font-size:34px;font-weight:850;letter-spacing:-1.5px}.plan-card ul{padding-left:19px;margin:0;color:#555461;font-size:14px}.plan-card li{margin:7px 0}.plan-card button{margin-top:auto}.plan-label{display:inline-block;background:var(--pink2);color:#71465e;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:800;width:max-content}.choice-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:10px;border-radius:12px}.choice-item input{width:18px;height:18px;accent-color:#b36f96}.inventory-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.inventory-stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.inventory-stat strong{display:block;font-size:28px;color:#71465e}.inventory-item-rating{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:#71465e;font-weight:800}.inventory-meter{height:9px;background:#f1e9ed;border-radius:20px;overflow:hidden;margin-top:7px}.inventory-meter span{display:block;height:100%;background:#c58eaa;border-radius:20px}.score{font-size:42px;font-weight:850;letter-spacing:-2px;color:#71465e}.price{font-weight:800;color:var(--green)}.note{font-size:12px;color:var(--muted)}.empty{padding:32px;text-align:center;background:white;border:1px dashed #d9cbd3;border-radius:16px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20202b;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:10}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.calendar-row,.wish-row,.compat-row{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}.calendar-row{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center}.wish-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.compat-bar{height:8px;background:#f1e9ed;border-radius:20px;overflow:hidden;margin-top:6px}.compat-bar span{display:block;height:100%;background:#c58eaa}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.profile-grid label{display:grid;gap:6px;font-size:12px;font-weight:750;color:#62616d}.profile-grid input,.profile-grid select{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 12px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20202b;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:10}
 @media(max-width:760px){header{align-items:flex-start;flex-direction:column}.hero{grid-template-columns:1fr;padding:25px}.hero-art{min-height:180px}.steps,.cards,.gap-grid,.plan-grid,.inventory-summary{grid-template-columns:repeat(2,1fr)}.formrow{grid-template-columns:1fr 1fr}.formrow .wide{grid-column:1/-1}}
+@media(max-width:600px){.calendar-row{grid-template-columns:1fr}.wish-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:430px){main{padding:18px 13px 50px}.steps,.cards,.gap-grid,.plan-grid,.inventory-summary{grid-template-columns:1fr}.formrow{grid-template-columns:1fr}.hero h1{font-size:39px}}
 </style>
 </head>
@@ -36,7 +37,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
     <button data-tab="outfits">Outfits</button>
     <button data-tab="saved">My Outfit Closet</button>
     <button data-tab="inventory">Inventory Rating</button>
-    <button data-tab="rate">Rate an Outfit</button>
+    <button data-tab="rate">AI Outfit Stylist</button>
+    <button data-tab="calendar">Outfit Calendar</button>
+    <button data-tab="compatibility">Compatibility</button>
+    <button data-tab="wishlist">Shopping List</button>
+    <button data-tab="analytics">Analytics</button>
+    <button data-tab="profile">Style Profile</button>
     <button data-tab="recommend">AI Picks</button>
     <button data-tab="gaps">Style Gaps</button>
     <button data-tab="plans">Plans</button>
@@ -95,7 +101,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 </section>
 
 <section id="rate" class="view" hidden>
-  <div class="section-head"><div><div class="eyebrow">Outfit feedback</div><h2>Rate your outfit</h2><p class="muted">Choose pieces from your wardrobe and StyleMate will give you a style score with suggestions.</p></div></div>
+  <div class="section-head"><div><div class="eyebrow">Outfit feedback</div><h2>AI Outfit Stylist</h2><p class="muted">Choose pieces from your wardrobe and StyleMate will give you a style score with suggestions.</p></div></div>
   <div class="panel">
     <h3 style="margin-top:0">1. Choose the pieces you're wearing</h3>
     <p class="note">Select at least two items. You can choose pieces from your saved wardrobe.</p>
@@ -146,6 +152,35 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   <p class="note">Suggestions are based on the categories in your wardrobe. Shopping links open searches at your selected store.</p>
 </section>
 
+<section id="calendar" class="view" hidden>
+  <div class="section-head"><div><div class="eyebrow">Plan ahead</div><h2>Outfit Calendar</h2><p class="muted">Schedule one of your saved looks for a day.</p></div></div>
+  <div class="panel"><div class="toolbar"><label class="field">Choose a saved outfit<select id="calendarOutfit"></select></label><label class="field">Date<input id="calendarDate" type="date"></label><button onclick="scheduleOutfit()">Add to calendar +</button></div><p class="note">Your calendar is saved in this browser on this device.</p></div>
+  <div id="calendarList" style="margin-top:16px"></div>
+</section>
+<section id="compatibility" class="view" hidden>
+  <div class="section-head"><div><div class="eyebrow">Make more from what you own</div><h2>Wardrobe Compatibility</h2><p class="muted">See which pieces can pair with items in other categories.</p></div></div>
+  <div id="compatibilityDashboard"></div>
+  <p class="note">Pairing counts are estimates based on clothing categories, not visual AI analysis.</p>
+</section>
+<section id="wishlist" class="view" hidden>
+  <div class="section-head"><div><div class="eyebrow">Shop with a plan</div><h2>Smart Shopping List</h2><p class="muted">Save useful wardrobe-gap ideas and track what you have found.</p></div></div>
+  <div class="panel"><div class="toolbar"><label class="field">Item to save<input id="wishName" maxlength="70" placeholder="e.g. Neutral cardigan"></label><label class="field">Budget ($)<input id="wishBudget" type="number" min="0" placeholder="25"></label><button onclick="addWishlistItem()">Add to list +</button></div></div>
+  <div id="wishlistItems" style="margin-top:16px"></div>
+</section>
+<section id="analytics" class="view" hidden>
+  <div class="section-head"><div><div class="eyebrow">Your closet at a glance</div><h2>Wardrobe Analytics</h2><p class="muted">Track wardrobe variety, outfit saves, and your most common categories.</p></div></div>
+  <div id="analyticsDashboard"></div>
+</section>
+<section id="profile" class="view" hidden>
+  <div class="section-head"><div><div class="eyebrow">Make recommendations feel more like you</div><h2>Personal Style Profile</h2><p class="muted">Choose preferences to guide outfit ideas and shopping suggestions.</p></div></div>
+  <div class="panel"><div class="profile-grid">
+    <label>Style preference<select id="profileStyle"><option>Everyday casual</option><option>Minimal</option><option>Streetwear</option><option>Preppy</option><option>Sporty</option><option>Classic</option><option>Trendy</option></select></label>
+    <label>Favorite color<select id="profileColor"><option>Any</option><option>Black</option><option>White</option><option>Grey</option><option>Navy</option><option>Brown</option><option>Green</option><option>Red</option><option>Pink</option><option>Blue</option><option>Yellow</option></select></label>
+    <label>Most common occasion<select id="profileOccasion"><option>Casual</option><option>Work</option><option>Going Out</option><option>Formal</option><option>Athletic</option><option>Vacation</option></select></label>
+    <label>Shopping budget<select id="profileBudget"><option value="any">Flexible</option><option value="15">Under $15</option><option value="30">Under $30</option><option value="50">Under $50</option><option value="100">Under $100</option></select></label>
+  </div><div class="toolbar"><button onclick="saveStyleProfile()">Save my preferences</button></div><p id="profileMessage" class="note">Your preferences are used as hints in this prototype.</p></div>
+</section>
+
 <section id="gaps" class="view" hidden>
   <div class="section-head"><div><div class="eyebrow">Style gap analysis + budget finds</div><h2>One smart buy beats a cart full of maybes.</h2><p class="muted">These are general wardrobe-building ideas, not live product listings or personalized AI recommendations.</p></div></div>
   <div class="gap-grid">
@@ -173,14 +208,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <script>
 const STORAGE_KEY='stylemate-wardrobe-v1';
 const OUTFIT_KEY='stylemate-saved-outfits-v1';
-let wardrobe=[], savedOutfits=[];
+const CALENDAR_KEY='stylemate-calendar-v1', WISHLIST_KEY='stylemate-wishlist-v1', PROFILE_KEY='stylemate-profile-v1';
+let wardrobe=[], savedOutfits=[], calendarEntries=[], wishlist=[];
+let styleProfile={style:'Everyday casual',color:'Any',occasion:'Casual',budget:'any'};
+try{calendarEntries=JSON.parse(localStorage.getItem(CALENDAR_KEY)||'[]')}catch(e){}
+try{wishlist=JSON.parse(localStorage.getItem(WISHLIST_KEY)||'[]')}catch(e){}
+try{styleProfile={...styleProfile,...JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}')}}catch(e){}
 try{wardrobe=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){wardrobe=[]}
 try{savedOutfits=JSON.parse(localStorage.getItem(OUTFIT_KEY)||'[]')}catch(e){savedOutfits=[]}
 function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(wardrobe));return true}catch(e){notify('This browser is out of storage. Remove a few photos or use smaller images.');return false}}
 function persistOutfits(){try{localStorage.setItem(OUTFIT_KEY,JSON.stringify(savedOutfits));return true}catch(e){notify('Your saved outfit closet is full. Try using fewer or smaller photos.');return false}} 
 function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 function selectPlan(name){const message=document.getElementById('planMessage');message.textContent=name+' selected — checkout is not connected yet, so you will not be charged.';notify(name+' plan selected (preview only).')}
-function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='wardrobe')renderWardrobe();if(tab==='saved')renderSavedOutfits();if(tab==='inventory')renderInventory();if(tab==='rate')renderRateChoices();if(tab==='recommend')renderRecommendations();window.scrollTo({top:0,behavior:'smooth'})}
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='wardrobe')renderWardrobe();if(tab==='saved')renderSavedOutfits();if(tab==='inventory')renderInventory();if(tab==='rate')renderRateChoices();if(tab==='recommend')renderRecommendations();if(tab==='calendar')renderCalendar();if(tab==='compatibility')renderCompatibility();if(tab==='wishlist')renderWishlist();if(tab==='analytics')renderAnalytics();if(tab==='profile')loadStyleProfile();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function renderWardrobe(){
  const grid=document.getElementById('wardrobeGrid'),cat=document.getElementById('filterCategory').value,q=document.getElementById('searchItems').value.toLowerCase();
@@ -226,7 +266,7 @@ function renderHeroPreview(){
 function outfitPhotoCards(items){
  return `<div class="outfit-photo-grid">${items.map(x=>`<article class="outfit-photo-card">${x.photo?`<img src="${x.photo}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="outfit-photo-placeholder">No photo uploaded for this item</div>`}<div class="outfit-photo-label">${escapeHTML(x.name)}</div></article>`).join('')}</div>`;
 }
-function removeItem(id){const previous=wardrobe;wardrobe=wardrobe.filter(x=>x.id!==id);if(!persist()){wardrobe=previous;return}renderWardrobe();renderRateChoices();renderRecommendations();notify('Item removed.')}
+function removeItem(id){const previous=wardrobe;wardrobe=wardrobe.filter(x=>x.id!==id);if(!persist()){wardrobe=previous;return}renderWardrobe();renderRateChoices();renderRecommendations();renderInventory();renderCompatibility();renderAnalytics();notify('Item removed.')}
 document.getElementById('filterCategory').addEventListener('change',renderWardrobe);
 document.getElementById('searchItems').addEventListener('input',renderWardrobe);
 function buildOutfit(){
@@ -249,7 +289,7 @@ function buildOutfit(){
   const chosen=[];
   template.forEach(cat=>{
    const pool=wardrobe.filter(x=>x.category===cat&&!chosen.some(y=>y.id===x.id));
-   if(pool.length) chosen.push(pool[(Math.floor(n/templates.length)+n)%pool.length]);
+   if(pool.length){const preferred=pool.filter(x=>styleProfile.color&&styleProfile.color!=='Any'&&x.color===styleProfile.color);const choices=preferred.length?preferred:pool;chosen.push(choices[(Math.floor(n/templates.length)+n)%choices.length]);}
   });
   if(chosen.length>=2 && !generated.some(o=>o.items.map(x=>x.id).sort().join('|')===chosen.map(x=>x.id).sort().join('|')))
     generated.push({occasion,items:chosen});
@@ -263,7 +303,7 @@ function saveOutfit(ids,occasion){
  const outfit={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),occasion,items:items.map(x=>({...x})),savedAt:new Date().toISOString()};
  savedOutfits.unshift(outfit);
  if(!persistOutfits()){savedOutfits.shift();return}
- notify('Saved to My Outfit Closet!');renderSavedOutfits();
+ notify('Saved to My Outfit Closet!');renderSavedOutfits();renderCalendar();
 }
 function renderSavedOutfits(){
  const box=document.getElementById('savedOutfits');if(!box)return;
@@ -306,7 +346,7 @@ function rateOutfit(){
  if(!categories.includes('Shoes'))feedback.push('Shoes could help finish the outfit.');
  if(!categories.includes('Accessories'))feedback.push('An accessory could add a finishing touch, if you want one.');
  if(occasion==='Formal'&&!categories.includes('Dresses & Jumpsuits'))feedback.push('For a formal event, consider whether a dressier main piece fits the occasion.');
- result.innerHTML=`<div class="eyebrow">${escapeHTML(occasion)} outfit feedback</div><div class="score">${score}/100</div><h2 style="margin:0 0 8px">Your outfit style score</h2><p class="muted">A quick rule-based estimate based on the pieces you selected—not an objective judgment of your style.</p>${outfitPhotoCards(selected)}<h3>Ways to build on this look</h3><ul>${feedback.map(f=>`<li>${escapeHTML(f)}</li>`).join('')}</ul>`;
+ result.innerHTML=`<div class="eyebrow">${escapeHTML(occasion)} outfit feedback</div><div class="score">${score}/100</div><h2 style="margin:0 0 8px">Your outfit style score</h2><p class="muted">A styling estimate based on your selected categories, colors, and occasion—not a professional or objective judgment.</p>${outfitPhotoCards(selected)}<h3>Ways to build on this look</h3><ul>${feedback.map(f=>`<li>${escapeHTML(f)}</li>`).join('')}</ul>`;
 }
 function itemInventoryScore(item,allItems){
  const sameCategory=allItems.filter(x=>x.category===item.category).length;
@@ -385,13 +425,42 @@ function renderRecommendations(){
     const boost=simulated-currentScore;
     const searchTerms=x.name+(budget?' under $'+budget:'');
     const url=getStoreSearchUrl(searchTerms);
-    return `<article class="gap-card"><div class="eyebrow">Suggestion ${i+1} · ${escapeHTML(x.cat)}</div><h3>${escapeHTML(x.name)}</h3><p>${escapeHTML(x.why)}</p><p class="note" style="margin-top:10px">${x.need?'You do not have an item in this category yet.':`You currently have ${counts[x.cat]||0} item(s) in this category.`}</p><p><strong>Estimated inventory impact: ${boost>0?'+':''}${boost} point(s)</strong></p><p class="note">Illustrative estimate if one similar item were added.</p><p class="note">Store: ${escapeHTML(storeNames[store]||'Amazon')}${budget?' · Search budget: under $'+escapeHTML(budget):''}</p><p><a target="_blank" rel="noopener noreferrer" href="${url}">Search ${escapeHTML(storeNames[store]||'Amazon')} ↗</a></p></article>`;
+    return `<article class="gap-card"><div class="eyebrow">Suggestion ${i+1} · ${escapeHTML(x.cat)}</div><h3>${escapeHTML(x.name)}</h3><p>${escapeHTML(x.why)}</p><p class="note" style="margin-top:10px">${x.need?'You do not have an item in this category yet.':`You currently have ${counts[x.cat]||0} item(s) in this category.`}</p><p><strong>Estimated inventory impact: ${boost>0?'+':''}${boost} point(s)</strong></p><p class="note">Illustrative estimate if one similar item were added.</p><p class="note">Style profile: ${escapeHTML(styleProfile.style)} · Favorite color: ${escapeHTML(styleProfile.color)}</p><p class="note">Store: ${escapeHTML(storeNames[store]||'Amazon')}${budget?' · Search budget: under $'+escapeHTML(budget):''}</p><p><a target="_blank" rel="noopener noreferrer" href="${url}">Search ${escapeHTML(storeNames[store]||'Amazon')} ↗</a></p></article>`;
   }).join('');
 }
 document.getElementById('recommendBudget')?.addEventListener('change',()=>{updateCustomBudgetField();renderRecommendations()});
 document.getElementById('recommendStore')?.addEventListener('change',renderRecommendations);
 document.getElementById('customBudget')?.addEventListener('input',renderRecommendations);
 updateCustomBudgetField();
+
+
+// StyleMate extended tools: calendar, compatibility, wishlist, analytics and profile.
+function storeArray(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){notify('Browser storage is full. Remove some saved photos or entries.');return false}}
+function scheduleOutfit(){
+ const outfitId=document.getElementById('calendarOutfit').value,date=document.getElementById('calendarDate').value;
+ const outfit=savedOutfits.find(x=>x.id===outfitId);if(!outfit||!date){notify('Choose a saved outfit and a date first.');return}
+ const entry={id:Date.now().toString(36),date,occasion:outfit.occasion,items:outfit.items.map(x=>({...x}))};calendarEntries.push(entry);calendarEntries.sort((a,b)=>a.date.localeCompare(b.date));
+ if(!storeArray(CALENDAR_KEY,calendarEntries)){calendarEntries.pop();return}renderCalendar();notify('Outfit added to your calendar!');
+}
+function renderCalendar(){
+ const select=document.getElementById('calendarOutfit'),box=document.getElementById('calendarList');if(!select||!box)return;
+ select.innerHTML=savedOutfits.length?savedOutfits.map(o=>`<option value="${o.id}">${escapeHTML((o.items||[]).map(x=>x.name).join(' + '))}</option>`).join(''):'<option value="">No saved outfits yet</option>';
+ if(!calendarEntries.length){box.innerHTML='<div class="empty">No outfits planned yet. Save an outfit first, then add it to a date.</div>';return}
+ box.innerHTML=calendarEntries.map(e=>`<article class="calendar-row"><strong>${escapeHTML(e.date)}</strong><div><strong>${escapeHTML(e.occasion||'Outfit')}</strong><div class="note">${escapeHTML((e.items||[]).map(x=>x.name).join(' · '))}</div></div><button class="secondary" onclick="removeCalendarEntry('${e.id}')">Remove</button></article>`).join('');
+}
+function removeCalendarEntry(id){calendarEntries=calendarEntries.filter(x=>x.id!==id);storeArray(CALENDAR_KEY,calendarEntries);renderCalendar()}
+function renderCompatibility(){
+ const box=document.getElementById('compatibilityDashboard');if(!box)return;if(!wardrobe.length){box.innerHTML='<div class="empty">Add wardrobe items to see how they can work together.</div>';return}
+ const rows=wardrobe.map(item=>{const otherCats=new Set(wardrobe.filter(x=>x.id!==item.id&&x.category!==item.category).map(x=>x.category));const pairs=wardrobe.filter(x=>x.id!==item.id&&x.category!==item.category).length;return {...item,pairs,cats:otherCats.size}}).sort((a,b)=>b.pairs-a.pairs);
+ box.innerHTML='<div class="feature-grid">'+rows.map(x=>`<article class="gap-card"><div class="eyebrow">${escapeHTML(x.category)}</div><h3>${escapeHTML(x.name)}</h3><strong>${x.pairs} possible cross-category pairings</strong><div class="compat-bar"><span style="width:${Math.min(100,x.pairs/Math.max(1,wardrobe.length-1)*100)}%"></span></div><p class="note">Can combine with ${x.cats} other category type(s).</p></article>`).join('')+'</div>';
+}
+function addWishlistItem(){const name=document.getElementById('wishName').value.trim(),budget=document.getElementById('wishBudget').value;if(!name){notify('Enter an item name first.');return}const entry={id:Date.now().toString(36),name,budget:budget?Number(budget):null,done:false};wishlist.unshift(entry);if(!storeArray(WISHLIST_KEY,wishlist)){wishlist.shift();return}document.getElementById('wishName').value='';document.getElementById('wishBudget').value='';renderWishlist();notify('Added to your shopping list!')}
+function toggleWishlist(id){const item=wishlist.find(x=>x.id===id);if(item){item.done=!item.done;storeArray(WISHLIST_KEY,wishlist);renderWishlist()}}
+function deleteWishlist(id){wishlist=wishlist.filter(x=>x.id!==id);storeArray(WISHLIST_KEY,wishlist);renderWishlist()}
+function renderWishlist(){const box=document.getElementById('wishlistItems');if(!box)return;if(!wishlist.length){box.innerHTML='<div class="empty">Your shopping list is empty. Add only pieces that fill a real gap in your wardrobe.</div>';return}box.innerHTML=wishlist.map(x=>`<article class="wish-row"><div><strong>${escapeHTML(x.name)}</strong><div class="note">${x.budget?'Budget: $'+x.budget:'No budget set'} · ${x.done?'Found':'Still looking'}</div></div><div class="toolbar"><button class="secondary" onclick="toggleWishlist('${x.id}')">${x.done?'Mark not found':'Mark found'}</button><button class="secondary" onclick="deleteWishlist('${x.id}')">Delete</button></div></article>`).join('')}
+function renderAnalytics(){const box=document.getElementById('analyticsDashboard');if(!box)return;if(!wardrobe.length){box.innerHTML='<div class="empty">Add some pieces to unlock your wardrobe insights.</div>';return}const cats=['Tops','Bottoms','Dresses & Jumpsuits','Outerwear','Shoes','Accessories'];const counts=cats.map(c=>({name:c,count:wardrobe.filter(x=>x.category===c).length}));const top=counts.slice().sort((a,b)=>b.count-a.count)[0];const colors=[...new Set(wardrobe.map(x=>x.color))];const avg=Math.round(wardrobe.reduce((a,x)=>a+itemInventoryScore(x,wardrobe),0)/wardrobe.length);const combo=wardrobe.reduce((sum,x)=>sum+wardrobe.filter(y=>y.id!==x.id&&y.category!==x.category).length,0)/2;box.innerHTML=`<div class="inventory-summary"><div class="inventory-stat"><span class="note">Wardrobe items</span><strong>${wardrobe.length}</strong></div><div class="inventory-stat"><span class="note">Color variety</span><strong>${colors.length}</strong></div><div class="inventory-stat"><span class="note">Average item score</span><strong>${avg}/100</strong></div><div class="inventory-stat"><span class="note">Saved outfits</span><strong>${savedOutfits.length}</strong></div><div class="inventory-stat"><span class="note">Planned looks</span><strong>${calendarEntries.length}</strong></div><div class="inventory-stat"><span class="note">Possible cross-category pairs</span><strong>${Math.round(combo)}</strong></div></div><div class="panel"><h3 style="margin-top:0">Your wardrobe mix</h3>${counts.map(c=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><strong>${escapeHTML(c.name)}</strong><span class="note">${c.count}</span></div><div class="compat-bar"><span style="width:${c.count/wardrobe.length*100}%"></span></div></div>`).join('')}<p class="note">Most represented category: ${escapeHTML(top.name)}. These are descriptive estimates, not a judgment of your style.</p></div>`}
+function saveStyleProfile(){styleProfile={style:document.getElementById('profileStyle').value,color:document.getElementById('profileColor').value,occasion:document.getElementById('profileOccasion').value,budget:document.getElementById('profileBudget').value};if(storeArray(PROFILE_KEY,styleProfile)){document.getElementById('profileMessage').textContent='Preferences saved. Outfit ideas can now use your favorite color as a hint.';notify('Style profile saved!');renderRecommendations()}}
+function loadStyleProfile(){document.getElementById('profileStyle').value=styleProfile.style;document.getElementById('profileColor').value=styleProfile.color;document.getElementById('profileOccasion').value=styleProfile.occasion;document.getElementById('profileBudget').value=styleProfile.budget}
 
 </script>
 </body>
