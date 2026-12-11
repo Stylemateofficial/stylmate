@@ -23,10 +23,125 @@ main{max-width:1120px;margin:auto;padding:28px 22px 70px}.hero{background:#17192
 .gap-card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px}.plan-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}.plan-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}.plan-card.featured{border:2px solid #d99bbb;box-shadow:0 10px 30px #71465e12}.plan-price{font-size:34px;font-weight:850;letter-spacing:-1.5px}.plan-card ul{padding-left:19px;margin:0;color:#555461;font-size:14px}.plan-card li{margin:7px 0}.plan-card button{margin-top:auto}.plan-label{display:inline-block;background:var(--pink2);color:#71465e;border-radius:30px;padding:4px 9px;font-size:11px;font-weight:800;width:max-content}.choice-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);padding:10px;border-radius:12px}.choice-item input{width:18px;height:18px;accent-color:#b36f96}.inventory-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.inventory-stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.inventory-stat strong{display:block;font-size:28px;color:#71465e}.inventory-item-rating{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:#71465e;font-weight:800}.inventory-meter{height:9px;background:#f1e9ed;border-radius:20px;overflow:hidden;margin-top:7px}.inventory-meter span{display:block;height:100%;background:#c58eaa;border-radius:20px}.score{font-size:42px;font-weight:850;letter-spacing:-2px;color:#71465e}.price{font-weight:800;color:var(--green)}.note{font-size:12px;color:var(--muted)}.empty{padding:32px;text-align:center;background:white;border:1px dashed #d9cbd3;border-radius:16px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.calendar-row,.wish-row,.compat-row{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}.calendar-row{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center}.wish-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.compat-bar{height:8px;background:#f1e9ed;border-radius:20px;overflow:hidden;margin-top:6px}.compat-bar span{display:block;height:100%;background:#c58eaa}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.profile-grid label{display:grid;gap:6px;font-size:12px;font-weight:750;color:#62616d}.profile-grid input,.profile-grid select{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 12px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20202b;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:10}
-@media(max-width:760px){header{align-items:flex-start;flex-direction:column}.hero{grid-template-columns:1fr;padding:25px}.hero-art{min-height:180px}.steps,.cards,.gap-grid,.plan-grid,.inventory-summary{grid-template-columns:repeat(2,1fr)}.formrow{grid-template-columns:1fr 1fr}.formrow .wide{grid-column:1/-1}}
-@media(max-width:600px){.calendar-row{grid-template-columns:1fr}.wish-row{align-items:flex-start;flex-direction:column}}
-@media(max-width:430px){main{padding:18px 13px 50px}.steps,.cards,.gap-grid,.plan-grid,.inventory-summary{grid-template-columns:1fr}.formrow{grid-template-columns:1fr}.hero h1{font-size:39px}}
-</style>
+@media(max-width:760px){
+  header{
+    flex-direction:row !important;
+    align-items:center !important;
+    padding:12px 16px !important;
+    min-height:60px;
+  }
+
+  header nav{
+    display:none !important;
+  }
+
+  main{
+    padding-bottom:110px !important;
+  }
+
+  .hero{
+    grid-template-columns:1fr;
+    padding:25px;
+  }
+
+  .hero-art{min-height:180px}
+
+  .steps,.cards,.gap-grid,.plan-grid,.inventory-summary{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .formrow{grid-template-columns:1fr 1fr}
+  .formrow .wide{grid-column:1/-1}
+
+  .mobile-nav{display:grid !important;}
+}
+
+.mobile-nav{
+  display:none;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:20;
+  grid-template-columns:repeat(4,1fr);
+  background:#171923;
+  padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+  border-top:1px solid #454550;
+}
+
+.mobile-nav button{
+  background:transparent;
+  color:#eee;
+  border-radius:0;
+  padding:9px 2px;
+  font-size:12px;
+  border-right:1px solid #555;
+}
+
+.mobile-nav button:last-child{border-right:0;}
+.mobile-nav button.active{
+  background:#343542;
+  color:#e8b9d2;
+}
+.mobile-nav button:active{
+  background:#343542;
+  transform:scale(.96);
+}
+
+.more-menu{
+  display:none;
+  position:fixed;
+  z-index:19;
+  bottom:65px;
+  left:10px;
+  right:10px;
+  max-height:65vh;
+  overflow-y:auto;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:0 8px 35px #0003;
+}
+
+.more-menu.open{display:block;}
+
+.more-menu h3{
+  margin:15px 0 7px;
+  color:#9b6481;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.more-menu button{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:5px 0;
+  background:#f8eaf1;
+  color:#603b50;
+}
+
+button{
+  transition:transform .14s ease,filter .14s ease;
+}
+
+button:active{transform:scale(.97);}
+
+@media(max-width:600px){
+  .calendar-row{grid-template-columns:1fr}
+  .wish-row{align-items:flex-start;flex-direction:column}
+}
+
+@media(max-width:430px){
+  main{padding:18px 13px 110px}
+  .steps,.cards,.gap-grid,.plan-grid,.inventory-summary{
+    grid-template-columns:1fr;
+  }
+  .formrow{grid-template-columns:1fr}
+  .hero h1{font-size:39px}
+}</style>
 </head>
 <body>
 <header>
@@ -48,6 +163,28 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
     <button data-tab="plans">Plans</button>
   </nav>
 </header>
+<div class="mobile-nav">
+  <button type="button" data-mobile-tab="home" onclick="showTab('home')">⌂<br>Home</button>
+  <button type="button" data-mobile-tab="wardrobe" onclick="showTab('wardrobe')">▣<br>Closet</button>
+  <button type="button" data-mobile-tab="outfits" onclick="showTab('outfits')">✦<br>Outfits</button>
+  <button type="button" onclick="toggleMore()">☰<br>More</button>
+</div>
+
+<div class="more-menu" id="moreMenu">
+  <h3>Your wardrobe</h3>
+  <button onclick="showTab('saved')">My Outfit Closet</button>
+  <button onclick="showTab('inventory')">Inventory Rating</button>
+  <button onclick="showTab('rate')">AI Outfit Stylist</button>
+  <h3>Plan & discover</h3>
+  <button onclick="showTab('calendar')">Outfit Calendar</button>
+  <button onclick="showTab('compatibility')">Compatibility</button>
+  <button onclick="showTab('wishlist')">Shopping List</button>
+  <button onclick="showTab('analytics')">Analytics</button>
+  <button onclick="showTab('profile')">Style Profile</button>
+  <button onclick="showTab('recommend')">AI Picks</button>
+  <button onclick="showTab('gaps')">Style Gaps</button>
+  <button onclick="showTab('plans')">Plans</button>
+</div>
 <main>
 <section id="home" class="view">
   <div class="hero">
@@ -461,7 +598,36 @@ function renderWishlist(){const box=document.getElementById('wishlistItems');if(
 function renderAnalytics(){const box=document.getElementById('analyticsDashboard');if(!box)return;if(!wardrobe.length){box.innerHTML='<div class="empty">Add some pieces to unlock your wardrobe insights.</div>';return}const cats=['Tops','Bottoms','Dresses & Jumpsuits','Outerwear','Shoes','Accessories'];const counts=cats.map(c=>({name:c,count:wardrobe.filter(x=>x.category===c).length}));const top=counts.slice().sort((a,b)=>b.count-a.count)[0];const colors=[...new Set(wardrobe.map(x=>x.color))];const avg=Math.round(wardrobe.reduce((a,x)=>a+itemInventoryScore(x,wardrobe),0)/wardrobe.length);const combo=wardrobe.reduce((sum,x)=>sum+wardrobe.filter(y=>y.id!==x.id&&y.category!==x.category).length,0)/2;box.innerHTML=`<div class="inventory-summary"><div class="inventory-stat"><span class="note">Wardrobe items</span><strong>${wardrobe.length}</strong></div><div class="inventory-stat"><span class="note">Color variety</span><strong>${colors.length}</strong></div><div class="inventory-stat"><span class="note">Average item score</span><strong>${avg}/100</strong></div><div class="inventory-stat"><span class="note">Saved outfits</span><strong>${savedOutfits.length}</strong></div><div class="inventory-stat"><span class="note">Planned looks</span><strong>${calendarEntries.length}</strong></div><div class="inventory-stat"><span class="note">Possible cross-category pairs</span><strong>${Math.round(combo)}</strong></div></div><div class="panel"><h3 style="margin-top:0">Your wardrobe mix</h3>${counts.map(c=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><strong>${escapeHTML(c.name)}</strong><span class="note">${c.count}</span></div><div class="compat-bar"><span style="width:${c.count/wardrobe.length*100}%"></span></div></div>`).join('')}<p class="note">Most represented category: ${escapeHTML(top.name)}. These are descriptive estimates, not a judgment of your style.</p></div>`}
 function saveStyleProfile(){styleProfile={style:document.getElementById('profileStyle').value,color:document.getElementById('profileColor').value,occasion:document.getElementById('profileOccasion').value,budget:document.getElementById('profileBudget').value};if(storeArray(PROFILE_KEY,styleProfile)){document.getElementById('profileMessage').textContent='Preferences saved. Outfit ideas can now use your favorite color as a hint.';notify('Style profile saved!');renderRecommendations()}}
 function loadStyleProfile(){document.getElementById('profileStyle').value=styleProfile.style;document.getElementById('profileColor').value=styleProfile.color;document.getElementById('profileOccasion').value=styleProfile.occasion;document.getElementById('profileBudget').value=styleProfile.budget}
+function toggleMore(){
+  document.getElementById('moreMenu').classList.toggle('open');
+}
 
+function showTab(tab){
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);
+
+  document.querySelectorAll('nav button').forEach(b=>
+    b.classList.toggle('active',b.dataset.tab===tab)
+  );
+
+  document.querySelectorAll('.mobile-nav [data-mobile-tab]').forEach(b=>
+    b.classList.toggle('active',b.dataset.mobileTab===tab)
+  );
+
+  document.getElementById('moreMenu').classList.remove('open');
+
+  if(tab==='wardrobe')renderWardrobe();
+  if(tab==='saved')renderSavedOutfits();
+  if(tab==='inventory')renderInventory();
+  if(tab==='rate')renderRateChoices();
+  if(tab==='recommend')renderRecommendations();
+  if(tab==='calendar')renderCalendar();
+  if(tab==='compatibility')renderCompatibility();
+  if(tab==='wishlist')renderWishlist();
+  if(tab==='analytics')renderAnalytics();
+  if(tab==='profile')loadStyleProfile();
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 </script>
 </body>
 </html>
