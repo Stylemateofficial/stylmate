@@ -9,7 +9,14 @@
 :root{--ink:#20202b;--muted:#777786;--pink:#e8b9d2;--pink2:#f8eaf1;--cream:#fbf8f5;--line:#ece8e8;--green:#39775d}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:#20202b;color:white;font-weight:650}button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}button.soft{background:var(--pink2);color:#603b50}button:disabled{opacity:.45;cursor:not-allowed}
-header{background:#171923;color:white;padding:18px max(22px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;position:sticky;top:0;z-index:5}
+header{background:#171923;color:white;padding:14px max(22px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+nav{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+nav button{min-width:88px;text-align:center}
+.more-nav{position:relative}
+.more-menu{display:none;position:absolute;right:0;top:calc(100% + 9px);min-width:205px;padding:8px;background:#242530;border:1px solid #444451;border-radius:14px;box-shadow:0 14px 32px #0005;z-index:20}
+.more-menu.open{display:grid;grid-template-columns:1fr;gap:4px}
+.more-menu button{width:100%;text-align:left;white-space:nowrap;padding:10px 12px}
+@media(max-width:760px){header{align-items:center;flex-direction:row}.brand{font-size:19px}nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}nav button{min-width:0;padding:9px 5px;font-size:13px}.account-bar{margin-left:auto}.more-menu{right:0;left:auto;min-width:190px}}
 .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px;letter-spacing:-.5px}.logo{width:36px;height:36px;background:var(--pink);color:#342331;border-radius:11px;display:grid;place-items:center;font-size:20px}
 nav{display:flex;gap:6px;flex-wrap:wrap}nav button{background:transparent;color:#d8d7df;padding:9px 12px}nav button.active,nav button:hover{background:#343542;color:white}
 main{max-width:1120px;margin:auto;padding:28px 22px 70px}.hero{background:#171923;color:white;border-radius:24px;padding:34px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;overflow:hidden}
@@ -58,14 +65,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   <div class="brand"><span class="logo">✦</span> StyleMate</div>
   <nav aria-label="Main navigation">
     <button class="active" data-tab="home">Home</button>
-    <button data-tab="wardrobe">My Wardrobe</button>
+    <button data-tab="wardrobe">Closet</button>
     <button data-tab="outfits">Outfits</button>
-    <button data-tab="saved">My Outfit Closet</button>
-    <button data-tab="inventory">Inventory Rating</button>
-    <button data-tab="rate">Rate an Outfit</button>
-    <button data-tab="recommend">AI Picks</button>
-    <button data-tab="gaps">Style Gaps</button>
-    <button data-tab="plans">Plans</button>
+    <div class="more-nav">
+      <button id="moreNavButton" type="button" aria-expanded="false" aria-controls="moreNavMenu">More ▾</button>
+      <div class="more-menu" id="moreNavMenu">
+        <button type="button" data-tab="saved">My Outfit Closet</button>
+        <button type="button" data-tab="inventory">Inventory Rating</button>
+        <button type="button" data-tab="rate">Rate an Outfit</button>
+        <button type="button" data-tab="recommend">AI Picks</button>
+        <button type="button" data-tab="gaps">Style Gaps</button>
+        <button type="button" data-tab="plans">Plans</button>
+      </div>
+    </div>
   </nav>
   <div class="account-bar"><span id="accountEmail"></span><button id="signOutButton" class="secondary" type="button">Sign out</button></div>
 </header>
@@ -458,8 +470,10 @@ function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(wardrobe)
 function persistOutfits(){try{localStorage.setItem(OUTFIT_KEY,JSON.stringify(savedOutfits));scheduleCloudSave();return true}catch(e){notify('Your saved outfit closet is full. Try using fewer or smaller photos.');return false}} 
 function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 function selectPlan(name){const message=document.getElementById('planMessage');message.textContent=name+' selected — checkout is not connected yet, so you will not be charged.';notify(name+' plan selected (preview only).')}
-function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='wardrobe')renderWardrobe();if(tab==='saved')renderSavedOutfits();if(tab==='inventory')renderInventory();if(tab==='rate')renderRateChoices();if(tab==='recommend')renderRecommendations();window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function showTab(tab){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==tab);document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const menu=document.getElementById('moreNavMenu');const moreButton=document.getElementById('moreNavButton');if(menu)menu.classList.remove('open');if(moreButton)moreButton.setAttribute('aria-expanded','false');if(tab==='wardrobe')renderWardrobe();if(tab==='saved')renderSavedOutfits();if(tab==='inventory')renderInventory();if(tab==='rate')renderRateChoices();if(tab==='recommend')renderRecommendations();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.getElementById('moreNavButton').addEventListener('click',()=>{const menu=document.getElementById('moreNavMenu');const button=document.getElementById('moreNavButton');const open=menu.classList.toggle('open');button.setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',e=>{const wrap=document.querySelector('.more-nav');if(wrap&&!wrap.contains(e.target)){document.getElementById('moreNavMenu').classList.remove('open');document.getElementById('moreNavButton').setAttribute('aria-expanded','false');}});
 function renderWardrobe(){
  const grid=document.getElementById('wardrobeGrid'),cat=document.getElementById('filterCategory').value,q=document.getElementById('searchItems').value.toLowerCase();
  const filtered=wardrobe.filter(x=>(cat==='All'||x.category===cat)&&x.name.toLowerCase().includes(q));
