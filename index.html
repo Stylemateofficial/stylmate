@@ -40,11 +40,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
    <label>Email address<input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
    <label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></label>
    <div class="auth-actions"><button id="authSubmit" type="submit">Sign in</button><button id="authToggle" class="secondary" type="button">Create account</button></div>
- <p style="text-align:right;margin-top:10px">
-  <a href="#" id="forgotPassword" style="color:#71465e;font-size:13px">
-    Forgot password?
-  </a>
-</p>
+  </form>
+  <p id="forgotPasswordWrap" style="text-align:right;margin-top:10px"><a href="#" id="forgotPassword" style="color:#71465e;font-size:13px">Forgot password?</a></p>
+  <div id="passwordRecoveryPanel" hidden>
+   <form id="passwordRecoveryForm">
+    <label>New password<input id="newPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></label>
+    <label>Confirm new password<input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter it again"></label>
+    <button id="saveNewPassword" type="submit">Save new password</button>
+   </form>
+  </div>
   <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
   <p class="note">Use an email you can access. If email confirmation is enabled, check your inbox after signing up.</p>
  </div>
@@ -199,9 +203,39 @@ const SUPABASE_URL="https://zejtxjdxyzvzrkwkmpqp.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_aVT9cIavzcXaBT2xOiupFA_hr-1Daqa";
 const styleMateSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let currentUser=null, cloudReady=false, cloudSaveTimer=null, authMode="signin", cloudSaveQueue=Promise.resolve();
+let passwordRecoveryMode=location.hash.includes("type=recovery");
 const STORAGE_BUCKET="wardrobe-photos";
 const APP_DATA_TABLE="user_app_data";
 function authMessage(message){document.getElementById("authMessage").textContent=message;}
+function showPasswordRecovery(){
+  passwordRecoveryMode=true;
+  document.getElementById("authScreen").style.display="grid";
+  document.getElementById("authTitle").textContent="Create a new password";
+  document.getElementById("authDescription").textContent="Choose a new password for your StyleMate account.";
+  document.getElementById("authForm").hidden=true;
+  document.getElementById("forgotPasswordWrap").hidden=true;
+  document.getElementById("passwordRecoveryPanel").hidden=false;
+  document.getElementById("authToggle").hidden=true;
+  authMessage("Enter and confirm your new password.");
+}
+function showSignInAfterReset(message){
+  passwordRecoveryMode=false;
+  document.getElementById("authForm").hidden=false;
+  document.getElementById("forgotPasswordWrap").hidden=false;
+  document.getElementById("passwordRecoveryPanel").hidden=true;
+  document.getElementById("authToggle").hidden=false;
+  document.getElementById("authScreen").style.display="grid";
+  document.getElementById("authTitle").textContent="Welcome to StyleMate";
+  document.getElementById("authDescription").textContent="Sign in to access your saved wardrobe and outfits.";
+  document.getElementById("authPassword").value="";
+  document.getElementById("newPassword").value="";
+  document.getElementById("confirmNewPassword").value="";
+  history.replaceState(null,"",location.pathname+location.search);
+  authMessage(message||"Your password was updated. Sign in with your new password.");
+}
+styleMateSupabase.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY") showPasswordRecovery();
+});
 function setAuthMode(mode){
   authMode=mode;
   document.getElementById("authTitle").textContent=mode==="signup"?"Create your StyleMate account":"Welcome to StyleMate";
@@ -212,6 +246,37 @@ function setAuthMode(mode){
   authMessage("");
 }
 document.getElementById("authToggle").addEventListener("click",()=>setAuthMode(authMode==="signup"?"signin":"signup"));
+document.getElementById("forgotPassword").addEventListener("click",async e=>{
+  e.preventDefault();
+  const email=document.getElementById("authEmail").value.trim();
+  if(!email){authMessage("Enter your email address above, then click Forgot password again.");document.getElementById("authEmail").focus();return;}
+  if(!document.getElementById("authEmail").checkValidity()){authMessage("Enter a valid email address first.");return;}
+  const link=document.getElementById("forgotPassword");
+  link.textContent="Sending...";link.style.pointerEvents="none";
+  try{
+    const redirectTo=window.location.origin+window.location.pathname;
+    const {error}=await styleMateSupabase.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error)throw error;
+    authMessage("If an account exists for that email, Supabase will send a password-reset link. Check your inbox and spam folder.");
+  }catch(err){authMessage(err.message||"Could not send the reset email. Please try again later.");}
+  finally{link.textContent="Forgot password?";link.style.pointerEvents="";}
+});
+document.getElementById("passwordRecoveryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const password=document.getElementById("newPassword").value;
+  const confirmPassword=document.getElementById("confirmNewPassword").value;
+  const button=document.getElementById("saveNewPassword");
+  if(password.length<8){authMessage("Your password must be at least 8 characters.");return;}
+  if(password!==confirmPassword){authMessage("The passwords do not match. Please try again.");return;}
+  button.disabled=true;authMessage("Updating your password...");
+  try{
+    const {error}=await styleMateSupabase.auth.updateUser({password});
+    if(error)throw error;
+    await styleMateSupabase.auth.signOut();
+    showSignInAfterReset("Password updated successfully. Sign in with your new password.");
+  }catch(err){authMessage(err.message||"Could not update your password. Open the reset email link again and retry.");}
+  finally{button.disabled=false;}
+});
 document.getElementById("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const email=document.getElementById("authEmail").value.trim(), password=document.getElementById("authPassword").value;
@@ -380,6 +445,7 @@ async function activateAccount(user){
 (async()=>{
   const {data,error}=await styleMateSupabase.auth.getSession();
   if(error){authMessage(error.message);return;}
+  if(passwordRecoveryMode){showPasswordRecovery();return;}
   if(data.session)await activateAccount(data.session.user);
   else document.getElementById("authScreen").style.display="grid";
 })();
