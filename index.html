@@ -215,7 +215,7 @@ document.getElementById("authForm").addEventListener("submit",async e=>{
   submit.disabled=true; authMessage("Please wait...");
   try{
     if(authMode==="signup"){
-      const {data,error}=await styleMateSupabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+const {data,error}=await styleMateSupabase.auth.signUp({email,password,options:{emailRedirectTo:"https://stylemateofficial.github.io/stylmate/"}});
       if(error)throw error;
       if(data.session) await activateAccount(data.session.user);
       else authMessage("Account created. Check your email for a confirmation link, then return here and sign in.");
