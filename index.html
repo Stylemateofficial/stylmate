@@ -215,7 +215,7 @@ const SUPABASE_URL="https://zejtxjdxyzvzrkwkmpqp.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_aVT9cIavzcXaBT2xOiupFA_hr-1Daqa";
 const styleMateSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let currentUser=null, cloudReady=false, cloudSaveTimer=null, authMode="signin", cloudSaveQueue=Promise.resolve();
-let passwordRecoveryMode=location.hash.includes("type=recovery");
+let passwordRecoveryMode=false;
 const STORAGE_BUCKET="wardrobe-photos";
 const APP_DATA_TABLE="user_app_data";
 function authMessage(message){document.getElementById("authMessage").textContent=message;}
@@ -308,12 +308,31 @@ const {data,error}=await styleMateSupabase.auth.signUp({email,password,options:{
   }catch(err){authMessage(err.message||"Could not sign in. Please try again.");}
   finally{submit.disabled=false;}
 });
+function clearStyleMateDeviceCache(){
+  [STORAGE_KEY,OUTFIT_KEY,"stylemate-calendar-v1","stylemate-wishlist-v1","stylemate-profile-v1"]
+    .forEach(key=>localStorage.removeItem(key));
+  wardrobe=[]; savedOutfits=[];
+  ["wardrobeGrid","savedOutfitsGrid","outfitResult","heroPhotoPreview","recommendationList"]
+    .forEach(id=>{const el=document.getElementById(id);if(el)el.replaceChildren();});
+  const count=document.getElementById("itemCount");if(count)count.textContent="0 items";
+}
 document.getElementById("signOutButton").addEventListener("click",async()=>{
-  const {error}=await styleMateSupabase.auth.signOut();
-  if(error){notify(error.message);return;}
-  currentUser=null; cloudReady=false;
-  document.getElementById("authScreen").style.display="grid";
-  document.getElementById("accountEmail").textContent="";
+  const button=document.getElementById("signOutButton");
+  button.disabled=true;
+  try{
+    if(currentUser&&cloudReady){
+      clearTimeout(cloudSaveTimer);
+      await cloudSaveQueue;
+      await saveCloudData();
+    }
+    const {error}=await styleMateSupabase.auth.signOut();
+    if(error)throw error;
+    currentUser=null; cloudReady=false;
+    clearStyleMateDeviceCache();
+    document.getElementById("authScreen").style.display="grid";
+    document.getElementById("accountEmail").textContent="";
+  }catch(err){notify("Could not safely sign out: "+(err.message||"Please try again."));}
+  finally{button.disabled=false;}
 });
 function readLocalJSON(key,fallback){
   try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}
@@ -335,11 +354,14 @@ function getLocalAppData(){
   };
 }
 async function uploadPhotoData(item){
-  if(!item.photo||!item.photo.startsWith("data:image/"))return item.image_path||null;
+  // Once a photo has a cloud path, later saves reuse it instead of uploading again.
+  if(item.image_path)return item.image_path;
+  if(!item.photo||!item.photo.startsWith("data:image/"))return null;
   const response=await fetch(item.photo);
   const blob=await response.blob();
+  if(blob.size>8*1024*1024)throw new Error("This photo is too large. Please choose a smaller image.");
   const path=currentUser.id+"/"+item.id+".jpg";
-  const {error}=await styleMateSupabase.storage.from(STORAGE_BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:true});
+  const {error}=await styleMateSupabase.storage.from(STORAGE_BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:false});
   if(error)throw error;
   item.image_path=path;
   return path;
@@ -361,6 +383,10 @@ function scheduleCloudSave(){
 }
 async function saveCloudData(){
   if(!currentUser||!cloudReady)return;
+  const ownerId=currentUser.id;
+  const {data:existingRows,error:existingError}=await styleMateSupabase
+    .from("wardrobe_items").select("id,image_path").eq("user_id",ownerId);
+  if(existingError)throw existingError;
   const wardrobeRows=[];
   for(const item of wardrobe){
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(item.id))){
@@ -371,7 +397,7 @@ async function saveCloudData(){
     }
     const image_path=await uploadPhotoData(item);
     wardrobeRows.push({
-      id:item.id,user_id:currentUser.id,name:String(item.name||"Clothing item"),
+      id:item.id,user_id:ownerId,name:String(item.name||"Clothing item"),
       category:item.category||null,color:item.color||null,occasion:item.occasion||null,
       image_path:image_path||null
     });
@@ -379,20 +405,26 @@ async function saveCloudData(){
   if(wardrobeRows.length){
     const {error}=await styleMateSupabase.from("wardrobe_items").upsert(wardrobeRows,{onConflict:"id"});
     if(error)throw error;
-    const ids=wardrobeRows.map(x=>x.id);
-    const {error:deleteError}=await styleMateSupabase.from("wardrobe_items")
-      .delete().eq("user_id",currentUser.id).not("id","in","("+ids.join(",")+")");
+  }
+  const keepIds=new Set(wardrobeRows.map(row=>row.id));
+  const removed=(existingRows||[]).filter(row=>!keepIds.has(row.id));
+  if(removed.length){
+    const removedIds=removed.map(row=>row.id);
+    const {error:deleteError}=await styleMateSupabase.from("wardrobe_items").delete()
+      .eq("user_id",ownerId).in("id",removedIds);
     if(deleteError)throw deleteError;
-  }else{
-    const {error}=await styleMateSupabase.from("wardrobe_items").delete().eq("user_id",currentUser.id);
-    if(error)throw error;
+    const photoPaths=removed.map(row=>row.image_path).filter(Boolean);
+    if(photoPaths.length){
+      const {error:storageError}=await styleMateSupabase.storage.from(STORAGE_BUCKET).remove(photoPaths);
+      if(storageError)console.warn("Some deleted wardrobe photos could not be removed:",storageError.message);
+    }
   }
   const app=getLocalAppData();
   app.saved_outfits=savedOutfits.map(outfit=>({
     ...outfit,items:(outfit.items||[]).map(({photo,...item})=>item)
   }));
   const {error:appError}=await styleMateSupabase.from(APP_DATA_TABLE).upsert({
-    user_id:currentUser.id,
+    user_id:ownerId,
     saved_outfits:app.saved_outfits,
     calendar_entries:app.calendar_entries,
     wishlist:app.wishlist,
@@ -480,14 +512,20 @@ function renderWardrobe(){
  document.getElementById('itemCount').textContent=wardrobe.length+' item'+(wardrobe.length===1?'':'s');
  renderHeroPreview();
  if(!filtered.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">'+(wardrobe.length?'No items match those filters.':'Your wardrobe is empty. Add your first item above!')+'</div>';return}
- grid.innerHTML=filtered.map(x=>`<article class="item"><div class="item-photo">${x.photo?`<img src="${x.photo}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="photo-placeholder">No photo yet<br>Choose a photo when adding this item</div>`}</div><div class="item-info"><button class="remove" aria-label="Remove ${escapeHTML(x.name)}" onclick="removeItem('${x.id}')">×</button><strong>${escapeHTML(x.name)}</strong><span class="tag">${escapeHTML(x.category)}</span><span class="tag">${escapeHTML(x.color)}</span><div class="inventory-item-rating">Inventory item score: ${itemInventoryScore(x,wardrobe)}/100</div></div></article>`).join('');
+ grid.innerHTML=filtered.map(x=>`<article class="item"><div class="item-photo">${safeImageSrc(x.photo)?`<img src="${escapeHTML(safeImageSrc(x.photo))}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="photo-placeholder">No photo yet<br>Choose a photo when adding this item</div>`}</div><div class="item-info"><button class="remove" aria-label="Remove ${escapeHTML(x.name)}" onclick="removeItem('${x.id}')">×</button><strong>${escapeHTML(x.name)}</strong><span class="tag">${escapeHTML(x.category)}</span><span class="tag">${escapeHTML(x.color)}</span><div class="inventory-item-rating">Inventory item score: ${itemInventoryScore(x,wardrobe)}/100</div></div></article>`).join('');
  renderHeroPreview();
+}
+function safeImageSrc(value){
+  if(typeof value!=="string"||!value)return "";
+  if(/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value))return value;
+  try{const parsed=new URL(value,window.location.href);return ["https:","http:"].includes(parsed.protocol)?parsed.href:"";}
+  catch{return "";}
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function emojiFor(c){return ({Tops:'👕',Bottoms:'👖','Dresses & Jumpsuits':'👗',Outerwear:'🧥',Shoes:'👟',Accessories:'👜'})[c]||'👚'}
 async function compressPhoto(file){
  if(!file || !file.type.startsWith('image/')) throw new Error('Choose an image file.');
- if(file.size>15*1024*1024) throw new Error('Please choose a photo smaller than 15 MB.');
+ if(file.size>8*1024*1024) throw new Error('Please choose a photo smaller than 8 MB.');
  const sourceUrl=URL.createObjectURL(file);
  try{
   const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('This photo format could not be opened. Try a JPG or PNG.'));image.src=sourceUrl});
@@ -513,10 +551,10 @@ function renderHeroPreview(){
  const box=document.getElementById('heroPhotoPreview');if(!box)return;
  const photos=wardrobe.filter(x=>x.photo).slice(0,3);
  if(!photos.length){box.innerHTML='<div class="hero-empty">Your own clothing photos will appear here as you build your wardrobe.</div>';return}
- box.innerHTML=photos.map(x=>`<div class="hero-photo-tile"><img src="${x.photo}" alt="Your ${escapeHTML(x.name)}"></div>`).join('');
+ box.innerHTML=photos.map(x=>`<div class="hero-photo-tile">${safeImageSrc(x.photo)?`<img src="${escapeHTML(safeImageSrc(x.photo))}" alt="Your ${escapeHTML(x.name)}">`:""}</div>`).join('');
 }
 function outfitPhotoCards(items){
- return `<div class="outfit-photo-grid">${items.map(x=>`<article class="outfit-photo-card">${x.photo?`<img src="${x.photo}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="outfit-photo-placeholder">No photo uploaded for this item</div>`}<div class="outfit-photo-label">${escapeHTML(x.name)}</div></article>`).join('')}</div>`;
+ return `<div class="outfit-photo-grid">${items.map(x=>`<article class="outfit-photo-card">${safeImageSrc(x.photo)?`<img src="${escapeHTML(safeImageSrc(x.photo))}" alt="Photo of ${escapeHTML(x.name)}">`:`<div class="outfit-photo-placeholder">No photo uploaded for this item</div>`}<div class="outfit-photo-label">${escapeHTML(x.name)}</div></article>`).join('')}</div>`;
 }
 function removeItem(id){const previous=wardrobe;wardrobe=wardrobe.filter(x=>x.id!==id);if(!persist()){wardrobe=previous;return}renderWardrobe();renderRateChoices();renderRecommendations();notify('Item removed.')}
 document.getElementById('filterCategory').addEventListener('change',renderWardrobe);
