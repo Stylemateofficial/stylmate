@@ -213,7 +213,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <script>
 const SUPABASE_URL="https://zejtxjdxyzvzrkwkmpqp.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_aVT9cIavzcXaBT2xOiupFA_hr-1Daqa";
-const styleMateSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+// Keep the Supabase login session in this browser across page refreshes and app code updates.
+// Keep this storage key unchanged in future versions of StyleMate.
+const styleMateSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true,
+    storageKey:"stylemate-auth-session-v1"
+  }
+});
 let currentUser=null, cloudReady=false, cloudSaveTimer=null, authMode="signin", cloudSaveQueue=Promise.resolve();
 let passwordRecoveryMode=false;
 const STORAGE_BUCKET="wardrobe-photos";
