@@ -81,6 +81,43 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   </nav>
   <div class="account-bar"><span id="accountEmail"></span><button id="signOutButton" class="secondary" type="button">Sign out</button></div>
 </header>
+ 
+.promise-card {
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.promise-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+
+.promise-card:active {
+  transform: scale(0.97);
+}
+
+.promise-icon {
+  display: inline-block;
+  transition: transform 0.35s ease;
+}
+
+.promise-card.active .promise-icon {
+  transform: scale(1.3) rotate(8deg);
+}
+
+.promise-details {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+}
+
+.promise-card.active .promise-details {
+  max-height: 180px;
+  opacity: 1;
+  margin-top: 12px;
+}
+
 <main>
 <section id="home" class="view">
   <div class="hero">
@@ -731,6 +768,26 @@ document.getElementById('recommendBudget')?.addEventListener('change',()=>{updat
 document.getElementById('recommendStore')?.addEventListener('change',renderRecommendations);
 document.getElementById('customBudget')?.addEventListener('input',renderRecommendations);
 updateCustomBudgetField();
+
+document.querySelectorAll(".promise-card").forEach(card => {
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-expanded", "false");
+
+  function toggleCard() {
+    const isActive = card.classList.toggle("active");
+    card.setAttribute("aria-expanded", String(isActive));
+  }
+
+  card.addEventListener("click", toggleCard);
+
+  card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      toggleCard();
+    }
+  });
+});
 
 </script>
 </body>
